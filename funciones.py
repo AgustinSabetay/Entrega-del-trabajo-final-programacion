@@ -61,6 +61,52 @@ def leer_entero(mensaje, minimo, maximo):
     return int(texto)
 
 
+
+def validar_rango(numero, minimo, maximo):
+    return minimo <= numero <= maximo
+
+
+def es_par(numero):
+    numero = abs(numero)
+
+    if numero == 0:
+        return True
+    if numero == 1:
+        return False
+
+    return es_par(numero - 2)
+
+
+def es_primo(numero):
+    if numero < 2:
+        return False
+
+    return comprobar_divisor(numero, 2)
+
+
+def comprobar_divisor(numero, divisor):
+    if divisor * divisor > numero:
+        return True
+    if numero % divisor == 0:
+        return False
+
+    return comprobar_divisor(numero, divisor + 1)
+
+
+def es_multiplo(numero, divisor):
+    if divisor == 0:
+        return False
+
+    numero = abs(numero)
+    divisor = abs(divisor)
+
+    if numero == 0:
+        return True
+    if numero < divisor:
+        return False
+
+    return es_multiplo(numero - divisor, divisor)
+
 def ordenar_burbuja(lista):
     i = 0
 
@@ -162,7 +208,7 @@ def cargar_proyectos():
     for datos in lector:
         if len(datos) > 0:
 
-            if datos[0] == "P":
+            if datos[0] == "P" and len(datos) >= 2:
                 proyecto = {
                     "nombre": datos[1],
                     "tablas": []
@@ -170,7 +216,7 @@ def cargar_proyectos():
 
                 proyectos.append(proyecto)
 
-            elif datos[0] == "T":
+            elif datos[0] == "T" and len(datos) >= 3:
                 proyecto = buscar_proyecto(proyectos, datos[1])
 
                 if proyecto != None:
@@ -182,7 +228,7 @@ def cargar_proyectos():
 
                     proyecto["tablas"].append(tabla)
 
-            elif datos[0] == "C":
+            elif datos[0] == "C" and len(datos) >= 5:
                 tabla = buscar_tabla(proyectos, datos[1], datos[2])
 
                 if tabla != None:
@@ -193,10 +239,10 @@ def cargar_proyectos():
 
                     tabla["columnas"].append(columna)
 
-            elif datos[0] == "R":
+            elif datos[0] == "R" and len(datos) >= 3:
                 tabla = buscar_tabla(proyectos, datos[1], datos[2])
 
-                if tabla != None:
+                if tabla != None and len(datos) - 3 == len(tabla["columnas"]):
                     fila = []
 
                     for i in range(3, len(datos)):
@@ -263,7 +309,12 @@ def importar_csv(tabla):
     if not nombre_archivo.endswith(".csv"):
         nombre_archivo = nombre_archivo + ".csv"
 
-    archivo = open(nombre_archivo, "r", newline="")
+    try:
+        archivo = open(nombre_archivo, "r", newline="")
+    except FileNotFoundError:
+        print("No se encontro el archivo indicado.")
+        return
+
     lector = csv.reader(archivo)
 
     encabezados = next(lector, [])

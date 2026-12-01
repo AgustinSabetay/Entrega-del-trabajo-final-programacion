@@ -5,7 +5,9 @@ from funciones import (
     guardar_proyectos,
     cargar_proyectos,
     guardar_usuarios,
-    cargar_usuarios
+    cargar_usuarios,
+    importar_csv,
+    exportar_csv
 )
 
 from estadistica import seleccionar_datos
@@ -232,18 +234,50 @@ def mostrar_informacion(proyectos):
         tabla = elegir_tabla(proyecto)
 
         if tabla != None:
+            print("\n1. Mostrar tabla completa")
+            print("2. Seleccionar columnas")
+            print("3. Filtrar por una columna")
+            opcion = leer_entero("Seleccione una opcion: ", 1, 3)
+
+            posiciones = []
+
+            if opcion == 1:
+                for i in range(len(tabla["columnas"])):
+                    posiciones.append(i)
+            elif opcion == 2:
+                for i in range(len(tabla["columnas"])):
+                    print(i + 1, "-", tabla["columnas"][i]["nombre"])
+                cantidad = leer_entero(
+                    "Cantidad de columnas a mostrar: ", 1,
+                    len(tabla["columnas"])
+                )
+                for i in range(cantidad):
+                    posicion = leer_entero(
+                        "Numero de columna: ", 1, len(tabla["columnas"])
+                    ) - 1
+                    if posicion not in posiciones:
+                        posiciones.append(posicion)
+            else:
+                for i in range(len(tabla["columnas"])):
+                    print(i + 1, "-", tabla["columnas"][i]["nombre"])
+                posicion_filtro = leer_entero(
+                    "Seleccione la columna para filtrar: ",
+                    1, len(tabla["columnas"])
+                ) - 1
+                valor_filtro = leer_texto("Valor que desea buscar: ")
+                for i in range(len(tabla["columnas"])):
+                    posiciones.append(i)
+
             print("\n", tabla["nombre"])
-
-            for columna in tabla["columnas"]:
-                print(columna["nombre"], end=" | ")
-
+            for posicion in posiciones:
+                print(tabla["columnas"][posicion]["nombre"], end=" | ")
             print()
 
             for fila in tabla["filas"]:
-                for valor in fila:
-                    print(valor, end=" | ")
-
-                print()
+                if opcion != 3 or str(fila[posicion_filtro]).lower() == valor_filtro.lower():
+                    for posicion in posiciones:
+                        print(fila[posicion], end=" | ")
+                    print()
 
 
 def modificar_dato(proyectos):
@@ -303,14 +337,16 @@ def menu_proyectos(proyectos):
 def menu_tablas(proyectos):
     opcion = 0
 
-    while opcion != 4:
+    while opcion != 6:
         print("\nMENU TABLAS")
         print("1. Crear tabla")
         print("2. Mostrar tablas")
         print("3. Agregar fila")
-        print("4. Volver")
+        print("4. Importar datos desde CSV")
+        print("5. Exportar tabla a CSV")
+        print("6. Volver")
 
-        opcion = leer_entero("Opcion: ", 1, 4)
+        opcion = leer_entero("Opcion: ", 1, 6)
 
         if opcion == 1:
             crear_tabla(proyectos)
@@ -318,6 +354,19 @@ def menu_tablas(proyectos):
             mostrar_tablas(proyectos)
         elif opcion == 3:
             agregar_fila(proyectos)
+        elif opcion == 4:
+            proyecto = elegir_proyecto(proyectos)
+            if proyecto != None:
+                tabla = elegir_tabla(proyecto)
+                if tabla != None:
+                    importar_csv(tabla)
+                    guardar_proyectos(proyectos)
+        elif opcion == 5:
+            proyecto = elegir_proyecto(proyectos)
+            if proyecto != None:
+                tabla = elegir_tabla(proyecto)
+                if tabla != None:
+                    exportar_csv(tabla)
 
 
 def menu_variables(proyectos):

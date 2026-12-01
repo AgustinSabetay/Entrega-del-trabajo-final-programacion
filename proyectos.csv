@@ -1,0 +1,10 @@
+P,control de alumnos
+T,control de alumnos,notas de alumnos
+C,control de alumnos,notas de alumnos,juan,texto
+C,control de alumnos,notas de alumnos,matematica,texto
+C,control de alumnos,notas de alumnos,nota1,numero
+C,control de alumnos,notas de alumnos,nota2,numero
+C,control de alumnos,notas de alumnos,notaFinal,numero
+C,control de alumnos,notas de alumnos,asistencia,texto
+R,control de alumnos,notas de alumnos,juan,matematica,9.0,8.0,7.0,
+R,control de alumnos,notas de alumnos,sofia,ingles,8.0,10.0,9.0,
